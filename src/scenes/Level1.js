@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { createHero } from "./Hero";
+import { sfx, toggleMute } from "../audio/audio";
 
 const LEVEL_W = 2000;
 const H = 450;
@@ -23,6 +24,7 @@ export default class Level1 extends Phaser.Scene {
 
         this.player = this.physics.add.sprite(60, 350, "hero_idle");
         this.cameras.main.startFollow(this.player, true, 0.1, 0.1);
+        this.input.keyboard.on("keydown-M", toggleMute);
 
         // solid pieces: x, y (centers), width, height
         this.addSolid(500, 430, 1000, 40); // ground A (0-1000)
@@ -101,6 +103,7 @@ export default class Level1 extends Phaser.Scene {
     glitchEffect() {
         this.cameras.main.shake(180, 0.012);
         this.cameras.main.flash(120, 0, 255, 65);
+        sfx('flip');
         [[0xff0000, -8], [0x00ffff, 8]].forEach(([tint, dx]) => {
             const ghost = this.add.image(this.player.x + dx, this.player.y, this.player.texture.key);
             ghost.setTint(tint).setAlpha(0.7).setFlipX(this.player.flipX).setFlipY(this.flipped);
@@ -127,7 +130,9 @@ export default class Level1 extends Phaser.Scene {
         this.player.setVelocity(0, 0);
         this.player.body.setAllowGravity(false);
         this.cameras.main.flash(300, 0, 255, 255);
+        sfx('win')
         this.time.delayedCall(700, () => this.showEnd());
+
     }
     showIntro() {
         this.physics.pause();
@@ -175,10 +180,12 @@ export default class Level1 extends Phaser.Scene {
         const font = (size, color) => ({ fontFamily: "monospace", fontSize: size, color });
         this.add.rectangle(400, 225, 800, 450, 0x000000, 0.85).setScrollFactor(0).setDepth(300);
         this.add.text(400, 150, "SECTOR 01 CLEARED", font("40px", "#00ff41")).setOrigin(0.5).setScrollFactor(0).setDepth(301);
-        const soon = this.add
-            .text(400, 225, "LEVEL 2: UNLOCKING SOON...", font("22px", "#00ffff"))
-            .setOrigin(0.5).setScrollFactor(0).setDepth(301);
-        this.tweens.add({ targets: soon, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
+        const next = this.add
+            .text(400, 225, "[ NEXT: LEVEL 2 ]", font("24px", "#ff2bd6"))
+            .setOrigin(0.5).setScrollFactor(0).setDepth(301)
+            .setInteractive({ useHandCursor: true });
+        this.tweens.add({ targets: next, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });
+        next.once("pointerdown", () => this.scene.start("Level2"));
         const again = this.add
             .text(400, 310, "[ PLAY AGAIN ]", font("20px", "#00ff41"))
             .setOrigin(0.5).setScrollFactor(0).setDepth(301)
@@ -207,6 +214,7 @@ export default class Level1 extends Phaser.Scene {
         const onSurface = this.flipped ? this.player.body.blocked.up : this.player.body.blocked.down;
         if (up.isDown && onSurface) {
             this.player.setVelocityY(this.flipped ? 450 : -450);
+            sfx("jump");
         }
 
         // animation
