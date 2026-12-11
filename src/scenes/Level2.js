@@ -356,12 +356,15 @@ export default class Level2 extends Phaser.Scene {
         const font = (size, color) => ({ fontFamily: "monospace", fontSize: size, color });
         this.add.rectangle(400, 225, 800, 450, 0x000000, 0.85).setScrollFactor(0).setDepth(300);
         this.add.text(400, 150, "SECTOR 02 CLEARED", font("40px", "#ff2bd6")).setOrigin(0.5).setScrollFactor(0).setDepth(301);
-        const soon = this.add
-            .text(400, 225, "LEVEL 3: UNLOCKING SOON...", font("22px", "#00e5ff"))
-            .setOrigin(0.5)
-            .setScrollFactor(0)
-            .setDepth(301);
-        this.tweens.add({ targets: soon, alpha: 0.3, duration: 700, yoyo: true, repeat: -1 });
+
+        const next = this.add
+            .text(400, 225, "[ NEXT: LEVEL 3 ]", font("24px", "#ff2a4d"))
+            .setOrigin(0.5).setScrollFactor(0).setDepth(301)
+            .setInteractive({ useHandCursor: true });
+        this.tweens.add({ targets: next, alpha: 0.4, duration: 700, yoyo: true, repeat: -1 });
+        next.once("pointerdown", () => this.scene.start("Level3"));
+
+
         const back = this.add
             .text(400, 310, "[ BACK TO MENU ]", font("20px", "#00ff41"))
             .setOrigin(0.5)

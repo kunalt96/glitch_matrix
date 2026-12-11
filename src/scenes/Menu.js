@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { codeRain } from "../codeRain.js";
 import { sfx, startMusic } from "../audio/audio.js";
 
-const VERSION = "0.0.2";
+const VERSION = "0.0.3";
 const STYLE = { fontFamily: "monospace", fontSize: "38px", color: "#00ff41" };
 const NAME = "THE GLITCH IN THE MATRIX";
 
@@ -57,11 +57,12 @@ export default class Menu extends Phaser.Scene {
 
         makeButton("1  BOOT SECTOR", 250, "Level1", "ONE", "#00ff41");
         makeButton("2  PHASE SHIFT", 300, "Level2", "TWO", "#ff2bd6");
+        makeButton("3  PHASE SHIFT", 350, "Level3", "THREE", "#ff2a4d");
         this.add
             .text(790, 440, `v${VERSION}`, { fontFamily: "monospace", fontSize: "14px", color: "#0a8a2a" })
             .setOrigin(1, 1);
         this.add
-            .text(400, 360, "click a level, or press 1 / 2", { fontFamily: "monospace", fontSize: "13px", color: "#0a8a2a" })
+            .text(400, 390, "click a level, or press 1 / 2 / 3", { fontFamily: "monospace", fontSize: "13px", color: "#0a8a2a" })
             .setOrigin(0.5);
     }
 }
